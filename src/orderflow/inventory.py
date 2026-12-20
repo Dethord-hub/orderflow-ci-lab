@@ -1,6 +1,6 @@
 """Warehouse state transitions and reservation lifecycle."""
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 
 @dataclass
 class Warehouse:
@@ -14,9 +14,14 @@ def allocate_order(warehouse: Warehouse, reference: str, items: list[dict]) -> b
         qty = int(item['quantity'])
         if qty < 1:
             raise ValueError('Quantity must be positive')
-        if warehouse.available.get(sku, 0) < qty:
-            return False
         requested[sku] = requested.get(sku, 0) + qty
+
+    if reference in warehouse.reserved:
+        return warehouse.reserved[reference] == requested
+
+    if any(warehouse.available.get(sku, 0) < qty for sku, qty in requested.items()):
+        return False
+
     for sku, quantity in requested.items():
         warehouse.available[sku] -= quantity
     warehouse.reserved[reference] = requested
