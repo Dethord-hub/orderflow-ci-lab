@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import logging
 import sqlite3
@@ -38,7 +39,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"csv": content})
         if parsed.path == "/api/orders/search":
             email = params.get("email", [""])[0]
-            with connect_database() as connection:
+            with closing(connect_database()) as connection:
                 try:
                     found = find_orders_by_email(connection, email)
                 except sqlite3.DatabaseError:
