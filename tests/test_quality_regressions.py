@@ -46,7 +46,8 @@ def test_admin_view_and_editable_preference():
     assert not can_view_order(Principal(1, "admin", 3, False), {"owner_id": 2, "tenant_id": 3})
     account = Account(1, "customer@example.test", "user")
     view = update_preferences(account, {"preferred_currency": "EUR"})
-    assert account.preferred_currency == "EUR" and view["role"] == "user"
+    assert account.preferred_currency == "EUR"
+    assert view["role"] == "user"
 
 
 def test_audit_serialization_keeps_only_allowed_log_fields(caplog):
