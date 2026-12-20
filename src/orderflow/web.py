@@ -11,15 +11,15 @@ from .storage import connect_database, find_orders_by_email
 
 logging.basicConfig(level=logging.INFO)
 LOGGER = logging.getLogger("orderflow")
+JSON_RESPONSE_ENCODER = json.JSONEncoder(ensure_ascii=False)
 
 
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, data, status=200):
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        body = JSON_RESPONSE_ENCODER.encode(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Powered-By", "OrderFlow-Lab")
         self.end_headers()
         self.wfile.write(body)
 
