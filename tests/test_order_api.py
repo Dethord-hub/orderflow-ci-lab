@@ -9,7 +9,7 @@ from orderflow.audit import summarize_events
 from orderflow.billing import distribute_refund, invoice_balance
 from orderflow.notifications import prepare_email
 from orderflow.orders import calculate_total
-from orderflow.web import Handler
+from orderflow.web import Handler, main
 
 
 @pytest.fixture
@@ -102,3 +102,16 @@ def test_refund_by_line_amount():
 def test_group_audit_events():
     events = [{"action": name} for name in ("order", "refund", "order")]
     assert summarize_events(events) == {"order": 2, "refund": 1}
+
+
+@pytest.mark.parametrize("quantity, expected", [(4, 14990), (5, 14950)])
+def test_discount_threshold_after_shipping(quantity, expected):
+    items = [{"product_id": 1, "quantity": 5}, {"product_id": 2, "quantity": 1},
+             {"product_id": 4, "quantity": quantity}]
+    assert calculate_total(items) == expected
+
+
+def test_server_requires_certificate(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        main()

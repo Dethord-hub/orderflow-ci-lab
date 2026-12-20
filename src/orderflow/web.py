@@ -2,6 +2,7 @@ from contextlib import closing
 import json
 import logging
 import sqlite3
+import ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -61,9 +62,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("OrderFlow API: http://127.0.0.1:8765/health")
-    server.serve_forever()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain("localhost.crt", "localhost.key")
+    with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+        print("OrderFlow API: https://127.0.0.1:8765/health")
+        server.serve_forever()
 
 
 if __name__ == "__main__":
